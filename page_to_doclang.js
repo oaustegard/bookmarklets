@@ -477,6 +477,19 @@ javascript:
     return root;
   }
 
+  /* Readability's link-density pruning drops heading wrappers that carry edit links (e.g. Wikipedia's
+     div.mw-heading > h2 + [edit]); remove the junk and unwrap lone headings first */
+  function precleanForReadability(doc) {
+    stripJunk(doc);
+    doc.querySelectorAll('div').forEach((d) => {
+      const kids = d.children;
+      if (kids.length === 1 && /^H[1-6]$/.test(tag(kids[0])) && d.textContent.trim() === kids[0].textContent.trim()) {
+        d.replaceWith(kids[0]);
+      }
+    });
+    return doc;
+  }
+
   function loadReadability() {
     return new Promise((resolve, reject) => {
       if (window.Readability) { resolve(window.Readability); return; }
@@ -502,7 +515,7 @@ javascript:
     }
     try {
       const Readability = await loadReadability();
-      const art = new Readability(document.cloneNode(true), { keepClasses: true, serializer: (el) => el }).parse();
+      const art = new Readability(precleanForReadability(document.cloneNode(true)), { keepClasses: true, serializer: (el) => el }).parse();
       if (art && art.content && (art.length || 0) > 200) {
         return { root: art.content, method: 'readability', title: art.title, byline: art.byline,
           date: art.publishedTime, lang: art.lang, excerpt: art.excerpt, titleDemoted: true };
@@ -530,8 +543,16 @@ javascript:
     return LANG3[primary] || '';
   }
 
+  /* Prefer the page's own h1 when the <title> merely decorates it (e.g. "X - Wikipedia") */
+  function bestTitle(info) {
+    const raw = squash(info.title || document.title || '').trim();
+    const h1 = document.querySelector('h1');
+    const h1Text = h1 ? squash(h1.textContent).trim() : '';
+    return h1Text && h1Text.length < raw.length && raw.includes(h1Text) ? h1Text : raw;
+  }
+
   function buildHead(info) {
-    const title = squash(info.title || document.title || '').trim();
+    const title = bestTitle(info);
     const author = squash(info.byline || meta('meta[name=author]') || meta('meta[property="article:author"]') || '').trim();
     const date = isoDate(info.date || meta('meta[property="article:published_time"]') || meta('meta[name=date]'));
     const lang = lang3(info.lang || document.documentElement.getAttribute('lang'));
@@ -551,7 +572,7 @@ javascript:
   function convert(info) {
     const out = blocks(info.root, []);
     const hasH1 = out.some((b) => b.startsWith('<heading>'));
-    const title = squash(info.title || document.title || '').trim();
+    const title = bestTitle(info);
     if (title && info.method !== 'selection' && (info.titleDemoted || !hasH1)) out.unshift(`<heading>${esc(title)}</heading>`);
     return `<doclang xmlns="${DL_NS}" version="${DL_VERSION}">\n${buildHead(info)}\n${out.join('\n')}\n</doclang>\n`;
   }
