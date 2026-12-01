@@ -92,8 +92,16 @@ javascript:
       if (node.closest('[data-p2dl-tex]')) return;
       const m = mathOf(node);
       if (!m) return;
+      /* Wikipedia: hidden MathML sits beside a visible render (MathJax or fallback image), sometimes inside a
+         span.mwe-math-element wrapper; tag the wrapper, else the visible sibling, never an unrelated parent */
       const a11y = node.closest('.mwe-math-mathml-a11y, .mwe-math-mathml-inline, .mwe-math-mathml-display');
-      const target = a11y && a11y.parentElement ? a11y.parentElement : node;
+      let target = node;
+      if (a11y) {
+        const parent = a11y.parentElement;
+        if (parent && tag(parent) === 'SPAN' && /mwe-math-element/.test(cls(parent))) target = parent;
+        else target = a11y.nextElementSibling || a11y;
+      }
+      if (target.hasAttribute('data-p2dl-tex')) return;
       target.setAttribute('data-p2dl-tex', m.tex);
       if (m.display) target.setAttribute('data-p2dl-display', '1');
     });
