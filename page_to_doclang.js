@@ -87,6 +87,16 @@ javascript:
         });
       }
     } catch (e) { log('MathJax 3 scan failed', e); }
+    /* KaTeX / MathML: tag the outermost visible wrapper, since Readability drops hidden a11y MathML */
+    root.querySelectorAll('.katex-display, .katex, math').forEach((node) => {
+      if (node.closest('[data-p2dl-tex]')) return;
+      const m = mathOf(node);
+      if (!m) return;
+      const a11y = node.closest('.mwe-math-mathml-a11y, .mwe-math-mathml-inline, .mwe-math-mathml-display');
+      const target = a11y && a11y.parentElement ? a11y.parentElement : node;
+      target.setAttribute('data-p2dl-tex', m.tex);
+      if (m.display) target.setAttribute('data-p2dl-display', '1');
+    });
     root.querySelectorAll('script[type^="math/tex"]').forEach((script) => {
       const host = script.previousElementSibling;
       if (host && /MathJax/.test(cls(host))) {
