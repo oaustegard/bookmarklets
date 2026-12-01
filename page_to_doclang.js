@@ -79,7 +79,8 @@ javascript:
       if (md && md.getMathItemsWithin) {
         md.getMathItemsWithin(root).forEach((item) => {
           const host = item.typesetRoot;
-          if (host && host.setAttribute && item.math) {
+          const isTex = item.inputJax && /tex/i.test(item.inputJax.name || '');
+          if (host && host.setAttribute && isTex && item.math && !/^\s*</.test(item.math)) {
             host.setAttribute('data-p2dl-tex', item.math);
             if (item.display) host.setAttribute('data-p2dl-display', '1');
           }
@@ -107,12 +108,16 @@ javascript:
       const ann = el.querySelector('annotation[encoding="application/x-tex"]');
       let tex = ann ? ann.textContent : (m && m.getAttribute('alttext')) || '';
       if (!tex) {
+        /* Wikipedia Parsoid keeps the source in data-mw */
+        try { tex = JSON.parse((m || el).getAttribute('data-mw') || '{}').body.extsrc || ''; } catch (e) { tex = ''; }
+      }
+      if (!tex) {
         const img = el.querySelector('img[alt]');
         tex = img ? img.getAttribute('alt') : '';
       }
       tex = tex.replace(/^\s*\{\\displaystyle\s*([\s\S]*)\}\s*$/, '$1');
       const display = /katex-display/.test(c) || (m && m.getAttribute('display') === 'block') ||
-        /mwe-math-element--display|mwe-math-fallback-image-display/.test(c + ' ' + (el.innerHTML || '').slice(0, 400));
+        /mwe-math-element-block|mwe-math-element--display|mwe-math-fallback-image-display/.test(c + ' ' + (el.innerHTML || '').slice(0, 400));
       return tex ? { tex, display } : null;
     }
     return null;
