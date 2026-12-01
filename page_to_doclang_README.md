@@ -49,8 +49,8 @@ Output validates against the DocLang 0.10 XSD and Schematron rules with the refe
 
 ## How It Works
 
-1. **Pre-pass on the live page**: records TeX sources from MathJax and checkbox states as `data-p2dl-*` attributes, since Readability strips scripts and inputs from its copy.
-2. **Extraction**: the selection if present; otherwise Readability runs on a clone of the document (`keepClasses` on, so language and math classes survive); otherwise the heuristic picks and cleans a content root.
+1. **Pre-pass on the live page**: records TeX sources (MathJax, KaTeX, MathML `alttext`, Wikipedia's Parsoid `data-mw`) and checkbox states as `data-p2dl-*` attributes on visible elements, since Readability strips scripts, inputs and hidden accessibility MathML from its copy.
+2. **Extraction**: the selection if present; otherwise Readability runs on a clone of the document (`keepClasses` on, so language and math classes survive) after nav/footer/edit-link junk is removed and lone-heading wrapper divs are unwrapped, which stops Readability from pruning section headings such as Wikipedia's; otherwise the heuristic picks and cleans a content root. Titles prefer the page's `h1` when `<title>` only decorates it.
 3. **Conversion**: a recursive walker splits each container into block elements and inline runs. Inline runs become `<text>` blocks (a run holding only an image becomes a block `<picture>`); list items and table cells holding a single paragraph use DocLang's "virtual text" form to save tokens. Tables are first laid out on a grid so spans become OTSL merge tokens. All text is XML-escaped and control characters that XML forbids are dropped.
 4. **Assembly**: wraps the blocks in `<doclang xmlns="https://www.doclang.ai/ns/v0" version="0.10">` with the generated `<head>`. Readability demotes `h1` to `h2`, so the page title is added back as the top-level heading.
 5. **Display**: the panel lives in a shadow root with styles set through the CSSOM, so page CSS does not leak in and strict CSP or Trusted Types policies do not block it.
