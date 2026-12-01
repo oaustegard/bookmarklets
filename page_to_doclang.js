@@ -219,7 +219,7 @@ javascript:
   function block(el, out) {
     const t = tag(el);
     if (/^H[1-6]$/.test(t)) {
-      const text = trimInline(tidy(Array.from(el.childNodes).map(inline).join('')));
+      const text = trimInline(tidy(Array.from(el.childNodes).map(inline).join('').split(BR).join(' ')));
       if (text) out.push(t === 'H1' ? `<heading>${text}</heading>` : `<heading level="${t[1]}">${text}</heading>`);
       return;
     }
