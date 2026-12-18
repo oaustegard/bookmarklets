@@ -190,6 +190,13 @@ Below is a list of available bookmarklets, their purpose, and links to their res
 
 ---
 
+### Copy Without Tables
+- **Purpose**: Copies the selection (or the whole page) with all tables removed, putting cleaned HTML and a Markdown version on the clipboard together.
+- **Source**: [`copy_without_tables.js`](https://github.com/oaustegard/bookmarklets/blob/main/copy_without_tables.js)
+- **Details**: [`copy_without_tables_README.md`](https://github.com/oaustegard/bookmarklets/blob/main/copy_without_tables_README.md)
+
+---
+
 ### Table to JSON
 - **Purpose**: Converts HTML tables on any webpage to a JSON array of objects, copied to the clipboard. Features visual table selection if multiple tables exist.
 - **Source**: [`copy_table.js`](https://github.com/oaustegard/bookmarklets/blob/main/copy_table.js)
