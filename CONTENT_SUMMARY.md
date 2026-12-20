@@ -431,6 +431,13 @@ Below is a list of available bookmarklets, their purpose, and links to their res
 
 ---
 
+### Raking Light Text
+- **Purpose**: Treats a page's text as raised type lit from above: the pointer moves a light that casts perspective drop shadows from every text element and tints the glyph edges facing it; pin more lights in other colours.
+- **Source**: [`raking_text.js`](https://github.com/oaustegard/bookmarklets/blob/main/raking_text.js)
+- **Details**: [`raking_text_README.md`](https://github.com/oaustegard/bookmarklets/blob/main/raking_text_README.md)
+
+---
+
 ### Search Site with Google
 - **Purpose**: Prompts for a search term and then performs a Google search restricted to the current website's domain.
 - **Source**: [`search_site.js`](https://github.com/oaustegard/bookmarklets/blob/main/search_site.js)
