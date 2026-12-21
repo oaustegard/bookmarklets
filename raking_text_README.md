@@ -15,6 +15,7 @@ Seen straight from above, raised letters look flat; only their shadows and the l
 - **Effect dial**: a slider in the corner panel, or [ and ], scales letter height, shadow strength and edge tint together, from 0 (off) through 1 (gentle) to 3 (theatrical); the default is 1.6.
 - **Light falloff**: the page darkens away from the lights and takes a faint glow of each light's colour near it.
 - **Adjustable height**: the panel's second slider, or + and −, raises and lowers the lights; lower means longer shadows.
+- **Size cutoff**: text smaller than 20 px is left alone, so body copy stays crisp while headings and display type take the light. The panel's third slider sets the cutoff from 0 (light everything) to 48 px.
 - **Follows the page**: shadows update on scroll and resize, and text added later (infinite scroll, single-page apps) is picked up.
 - **Clean exit**: Esc, or running the bookmarklet again, restores every element's original `text-shadow`.
 
@@ -32,7 +33,7 @@ Visit the [Bookmarklet Installer](https://austegard.com/web-utilities/bookmarkle
 
 1. Open any page with text and click the bookmarklet.
 2. Move the pointer (or drag a finger) to move the light; a glowing dot marks it.
-3. Use the panel in the corner for effect strength and light height, or the keys: **P** pins a light, **C** clears pinned lights, **[** / **]** set the effect, **+** / **−** raise or lower the lights.
+3. Use the panel in the corner for effect strength, light height and the size cutoff, or the keys: **P** pins a light, **C** clears pinned lights, **[** / **]** set the effect, **+** / **−** raise or lower the lights.
 
 A demo page with a drag-to-install link and a page of test type: [austegard.com/web-utilities/raking-text.html](https://austegard.com/web-utilities/raking-text.html).
 4. Press **Esc**, or click the bookmarklet again, to turn it off.
@@ -44,7 +45,7 @@ A demo page with a drag-to-install link and a page of test type: [austegard.com/
 - For each light, an element gets two `text-shadow` entries: the drop shadow, offset by (element centre − light) × h / (H − h), with blur that grows with the offset and darkness that falls with distance from the light; and a sharp tint offset slightly toward the light.
 - Two fixed layers over the page do the falloff: a dark layer masked clear near every light (radial-gradient masks combined with `mask-composite: intersect`), and a `soft-light` layer of each light's colour.
 - A MutationObserver rescans the page half a second after it changes.
-- A page can preset the strength before running it with `window.__rakingTextOptions = { effect, height }`; while it runs, `window.__rakingText` exposes `effect`, `height`, `moveTo(x, y)` and `stop()`.
+- A page can preset the strength before running it with `window.__rakingTextOptions = { effect, height, minSize }`; while it runs, `window.__rakingText` exposes `effect`, `height`, `minSize`, `moveTo(x, y)` and `stop()`.
 
 ## Technical Notes
 

@@ -15,12 +15,14 @@ javascript:
     const MAX_HEIGHT = 12;            /* at effect 1: display-size headings do not throw shadows across the page */
     const LIGHT_RADIUS = 90;          /* light size in px: softens shadows that fall further */
     const MAX_ELEMENTS = 8000;
+    const MAX_MIN_SIZE = 48;          /* top of the cutoff slider */
     const COLORS = ['255,214,160', '160,196,255', '255,160,208', '170,255,190'];
     const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'svg', 'SVG', 'CANVAS', 'IFRAME', 'CODE', 'PRE']);
     const opts = window.__rakingTextOptions || {};   /* a page may preset { effect, height } before running it */
 
     let effect = opts.effect ?? 1.6;  /* 0 = off, 1 = gentle, 3 = theatrical */
     let lightH = opts.height ?? 480;
+    let minSize = opts.minSize ?? 20; /* text smaller than this many px keeps its own look */
     const lights = [{ x: innerWidth * 0.3, y: innerHeight * 0.25, color: COLORS[0] }];
     let items = [];
     let dirty = true;
@@ -101,7 +103,7 @@ javascript:
       for (let i = 0; i < items.length; i++) {
         const r = rects[i];
         if (r.bottom < -50 || r.top > vh + 50 || r.right < -50 || r.left > vw + 50 || r.width === 0) continue;
-        items[i].el.style.textShadow = effect > 0 ? shadowFor(r, items[i].size, items[i].original) : items[i].original;
+        items[i].el.style.textShadow = effect > 0 && items[i].size >= minSize ? shadowFor(r, items[i].size, items[i].original) : items[i].original;
       }
       drawFalloff();
       drawMarkers();
@@ -141,6 +143,8 @@ javascript:
     panel.appendChild(title);
     const effectInput = row('Effect', 0, 3, 0.05, effect);
     const heightInput = row('Light height', 120, 1600, 10, lightH);
+    const minInput = row(`Skip text below ${minSize} px`, 0, MAX_MIN_SIZE, 1, minSize);
+    const minLabel = minInput.previousSibling;
     const keys = document.createElement('div');
     keys.style.cssText = 'opacity:0.7;';
     keys.textContent = 'P pin a light · C clear pins · [ ] effect · + − height · Esc off';
@@ -149,6 +153,7 @@ javascript:
     document.body.appendChild(ui);
     effectInput.addEventListener('input', () => { effect = +effectInput.value; schedule(); });
     heightInput.addEventListener('input', () => { lightH = +heightInput.value; schedule(); });
+    minInput.addEventListener('input', () => { minSize = +minInput.value; schedule(); });
     close.addEventListener('click', () => stop());
 
     const markers = [];
@@ -167,6 +172,8 @@ javascript:
       });
       effectInput.value = effect;
       heightInput.value = lightH;
+      minInput.value = minSize;
+      minLabel.textContent = minSize > 0 ? `Skip text below ${minSize} px` : 'Skip no text';
     }
 
     /* Input */
@@ -218,6 +225,7 @@ javascript:
       stop, lights,
       get effect() { return effect; }, set effect(v) { effect = +v; schedule(); },
       get height() { return lightH; }, set height(v) { lightH = +v; schedule(); },
+      get minSize() { return minSize; }, set minSize(v) { minSize = +v; schedule(); },
       moveTo(x, y) { lights[0].x = x; lights[0].y = y; schedule(); },
     };
 
