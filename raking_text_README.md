@@ -8,14 +8,14 @@ Seen straight from above, raised letters look flat; only their shadows and the l
 
 ## Features
 
-- **Height from size**: an element's height grows a little faster than its font size (0.22 × size × √(size / 36), up to 12 px at effect 1), so headings stand tall and throw long shadows while body text stays low enough to read.
+- **Height from size**: an element's height grows a little faster than its font size (0.22 × size × √(size / 36), up to 12 px at effect 1), so headings stand tall and throw long shadows while smaller text sits low enough to read.
 - **Perspective shadows**: a light at height H casts the shadow of text of height h a distance d × h / (H − h) away from the point beneath the light, where d is the distance between that point and the element. The shadow grows with distance and softens as it lengthens.
 - **Lit edges**: a thin tint in the light's colour on the side of each glyph facing the light.
 - **Several lights**: press P to leave a light where the pointer is, up to four, each a different colour (warm, blue, pink, green); every light adds its own shadow.
 - **Effect dial**: a slider in the corner panel, or [ and ], scales letter height, shadow strength and edge tint together, from 0 (off) through 1 (gentle) to 3 (theatrical); the default is 1.6.
 - **Light falloff**: the page darkens away from the lights and takes a faint glow of each light's colour near it.
 - **Adjustable height**: the panel's second slider, or + and −, raises and lowers the lights; lower means longer shadows.
-- **Size cutoff**: text smaller than 20 px is left alone, so body copy stays crisp while headings and display type take the light. The panel's third slider sets the cutoff from 0 (light everything) to 48 px.
+- **Size cutoff**: an element whose computed font size is under 20 px keeps its original look, so body copy stays crisp while headings and display type take the light. The panel's third slider (no key) sets the cutoff from 0 px, which lights all text, to 48 px.
 - **Follows the page**: shadows update on scroll and resize, and text added later (infinite scroll, single-page apps) is picked up.
 - **Clean exit**: Esc, or running the bookmarklet again, restores every element's original `text-shadow`.
 
@@ -34,18 +34,18 @@ Visit the [Bookmarklet Installer](https://austegard.com/web-utilities/bookmarkle
 1. Open any page with text and click the bookmarklet.
 2. Move the pointer (or drag a finger) to move the light; a glowing dot marks it.
 3. Use the panel in the corner for effect strength, light height and the size cutoff, or the keys: **P** pins a light, **C** clears pinned lights, **[** / **]** set the effect, **+** / **−** raise or lower the lights.
+4. Press **Esc**, or click the bookmarklet again, to turn it off.
 
 A demo page with a drag-to-install link and a page of test type: [austegard.com/web-utilities/raking-text.html](https://austegard.com/web-utilities/raking-text.html).
-4. Press **Esc**, or click the bookmarklet again, to turn it off.
 
 ## How It Works
 
 - A TreeWalker finds every element that directly contains visible text, skipping code, form fields, SVG and editable areas; each element is stored with its height and its original inline `text-shadow`.
 - On each animation frame after the pointer moves or the page scrolls, it reads every element's bounding box first and then writes the shadows, so the browser lays out once per frame. Elements off screen are skipped.
-- For each light, an element gets two `text-shadow` entries: the drop shadow, offset by (element centre − light) × h / (H − h), with blur that grows with the offset and darkness that falls with distance from the light; and a sharp tint offset slightly toward the light.
+- Elements whose font size is below the cutoff keep their original `text-shadow`. For each light, every other element gets two `text-shadow` entries: the drop shadow, offset by (element centre − light) × h / (H − h), with blur that grows with the offset and darkness that falls with distance from the light; and a sharp tint offset slightly toward the light.
 - Two fixed layers over the page do the falloff: a dark layer masked clear near every light (radial-gradient masks combined with `mask-composite: intersect`), and a `soft-light` layer of each light's colour.
 - A MutationObserver rescans the page half a second after it changes.
-- A page can preset the strength before running it with `window.__rakingTextOptions = { effect, height, minSize }`; while it runs, `window.__rakingText` exposes `effect`, `height`, `minSize`, `moveTo(x, y)` and `stop()`.
+- A page can preset the effect, the light height and the cutoff in px (defaults 1.6, 480 and 20) before running it with `window.__rakingTextOptions = { effect, height, minSize }`; while it runs, `window.__rakingText` exposes `effect`, `height`, `minSize`, `moveTo(x, y)` and `stop()`.
 
 ## Technical Notes
 
