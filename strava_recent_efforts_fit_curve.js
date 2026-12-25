@@ -97,5 +97,5 @@ javascript:(function() {
 
   } catch (error) {
       alert('Error: ' + error.message);
-})();
+  }
 })();
